@@ -3,3 +3,4 @@ Dataset/
 *.pt
 __pycache__/
 .ipynb_checkpoints/
+consignes_projet_cv*.md
