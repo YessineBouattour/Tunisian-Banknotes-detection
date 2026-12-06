@@ -1,13 +1,13 @@
 """Application de démonstration : reconnaissance des billets tunisiens (5, 10, 20 et 50 DT).
 
-La photo est jointe ou prise avec la caméra (PC ou téléphone). L'application montre la démarche
+La photo est jointe ou prise avec la caméra du PC. L'application montre la démarche
 du projet étape par étape :
 - un billet : prétraitement, segmentation (K-means, Otsu, GrabCut), redressement, descripteurs
   (HSV, Lab, LBP, HOG), SVM, ResNet18 avec Grad-CAM, puis décision ;
 - plusieurs billets : détection des billets par YOLOv8n, découpe, ResNet18 sur chaque billet, total.
 
 Lancement, dans le dossier du projet :
-    streamlit run app.py --server.address 0.0.0.0
+    streamlit run app.py
 Modèles utilisés (dossier modeles/) : resnet18.pt et svm_couleur_lbp.joblib (notebook, section 9.2),
 yolo_billets.pt et resnet18_billets.pt (section 10.3 : entrainer_yolo.py, affiner_resnet_billets.py).
 """
@@ -68,7 +68,7 @@ def charger_yolo():
 # ---------- traitements ----------
 
 def lire_photo(octets, taille_max):
-    # orientation du téléphone (EXIF) respectée, côté le plus long limité à taille_max
+    # orientation de l'appareil photo (EXIF) respectée, côté le plus long limité à taille_max
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(octets))).convert('RGB')
     img.thumbnail((taille_max, taille_max))
     return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
