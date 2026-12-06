@@ -4,3 +4,8 @@ Dataset/
 __pycache__/
 .ipynb_checkpoints/
 consignes_projet_cv*.md
+
+# détection YOLO (données fabriquées, résultats d'entraînement)
+donnees_yolo/
+runs/
+*.joblib
