@@ -217,7 +217,7 @@ def carac_hog(billet):
 
 
 GROUPES = {'hsv': carac_hsv, 'lab': carac_lab, 'lbp': carac_lbp, 'hog': carac_hog}
-GROUPES_ML = ['hsv', 'lab', 'lbp']      # combinaison retenue en section 4 : couleur + LBP
+GROUPES_ML = ['hsv', 'lab', 'lbp']      # combinaison retenue en section 4 : couleur (HSV + Lab) + LBP
 
 
 def vecteur_ml(billet):
