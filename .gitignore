@@ -1,11 +1,19 @@
 Dataset/
 *.npz
 *.pt
+# modèles entraînés partagés (évite de refaire les entraînements)
+!modeles/resnet18.pt
+!modeles/resnet18_billets.pt
+!modeles/yolo_billets.pt
 __pycache__/
 .ipynb_checkpoints/
 consignes_projet_cv*.md
 
 # détection YOLO (données fabriquées, résultats d'entraînement)
 donnees_yolo/
-runs/
+runs/*
+!runs/billets/
+runs/billets/*
+!runs/billets/results.csv
 *.joblib
+!modeles/svm_couleur_lbp.joblib
