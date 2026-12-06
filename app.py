@@ -92,9 +92,9 @@ def probas(img, fichier='resnet18.pt'):
         return torch.softmax(charger_resnet(fichier)(x), 1)[0].numpy()
 
 
-def grad_cam(img, classe):
+def grad_cam(img, classe, fichier='resnet18.pt'):
     # zones de l'image qui ont le plus compté pour la classe choisie (dernier bloc de ResNet18)
-    modele, sauve = charger_resnet(), {}
+    modele, sauve = charger_resnet(fichier), {}
 
     def accroche(module, entree, sortie):
         sauve['activ'] = sortie
@@ -132,13 +132,16 @@ def analyser_un_billet(octets):
                        cells_per_block=(2, 2), visualize=True)
     svm = charger_svm()
     x = vecteur_ml(billet)[None]
-    p = probas(img)
+    # ResNet18 : le billet découpé (modèle affiné sur des billets découpés) quand GrabCut l'a trouvé ;
+    # sinon la photo entière (modèle de la section 5)
+    entree, fichier = (img, 'resnet18.pt') if echec else (billet, 'resnet18_billets.pt')
+    p = probas(entree, fichier)
     return {'img': img, 'masques': masques, 'masque': m, 'rect': rect, 'allong': allong, 'part': part,
             'billet': billet, 'boite': boite, 'echec': echec,
             'lbp': local_binary_pattern(gris, 8, 1, 'nri_uniform'), 'hog': image_hog,
             'hsv': cv2.calcHist([cv2.cvtColor(billet, cv2.COLOR_BGR2HSV)], [0], None, [36], [0, 180]).ravel(),
             'svm': None if svm is None else (int(svm.predict(x)[0]), svm.decision_function(x)[0]),
-            'proba': p, 'cam': grad_cam(img, int(p.argmax()))}
+            'proba': p, 'cam': grad_cam(entree, int(p.argmax()), fichier)}
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -310,12 +313,18 @@ def page_un_billet(octets, demarche):
         barres(scores, f'SVM : {NOMS[c_svm]}  (score de décision, le plus haut gagne)', f'{scores[c_svm]:.2f}',
                probabilites=False)
 
+    if r['echec']:
+        explication = ("Le billet n'a pas été découpé : le réseau reçoit la photo entière en 224 x 224 "
+                       "(modèle de la section 5, entraîné sur des photos où le billet remplit l'image).")
+    else:
+        explication = ("Le réseau reçoit le billet découpé à l'étape 3, en 224 x 224 (modèle affiné sur des "
+                       "billets découpés, section 10.3). Un billet petit ou vertical sur la photo est ainsi "
+                       "vu comme pendant l'entraînement.")
     etape(6, 'Méthode DL : ResNet18',
-          "Le réseau reçoit la photo entière en 224 x 224, sans segmentation : il a appris seul où "
-          "regarder (transfer learning depuis ImageNet). Grad-CAM colore en rouge les zones qui ont le "
-          "plus compté dans sa décision. Précision sur le test : 99,3 %.")
+          explication + " Grad-CAM colore en rouge les zones qui ont le plus compté dans sa décision. "
+          "Précision sur les 134 images du test : 99,3 %.")
     barres(p, f'ResNet18 : {NOMS[c]}  (probabilités)', f'{p.max():.0%}')
-    st.image(rgb(r['cam']), caption='Grad-CAM', width='stretch')
+    st.image(rgb(r['cam']), caption='Grad-CAM', width='stretch' if r['echec'] else 512)
 
     etape(7, 'Décision',
           "Le résultat affiché est celui de ResNet18, le système le plus précis et le plus robuste du projet.")
